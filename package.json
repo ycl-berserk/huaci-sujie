@@ -1,0 +1,10 @@
+{
+  "name": "huaci-sujie",
+  "version": "1.5.0",
+  "private": true,
+  "description": "Select text on any page and get a concise, plain-language AI explanation.",
+  "license": "MIT",
+  "scripts": {
+    "check": "node scripts/check.mjs"
+  }
+}

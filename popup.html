@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>划词速解设置</title>
+  <style>
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      width: 480px;
+      padding: 20px;
+      margin: 0;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    .container {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      padding: 20px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 15px;
+    }
+    .header img {
+      width: 32px;
+      height: 32px;
+      margin-right: 12px;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      color: #1a73e8;
+      font-weight: 600;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #555;
+      font-size: 14px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+    .btn-group-right {
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 14px;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #0d66da;
+    }
+    .btn-outline {
+      background-color: transparent;
+      color: #1a73e8;
+      border: 1px solid #1a73e8;
+    }
+    .btn-outline:hover {
+      background-color: rgba(26, 115, 232, 0.1);
+    }
+    .status {
+      margin-top: 15px;
+      text-align: center;
+      color: #34a853;
+      font-weight: 500;
+      font-size: 14px;
+      display: none;
+      animation: fadeIn 0.5s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0;
+    }
+    .password-container {
+      position: relative;
+    }
+    .tooltip {
+      position: relative;
+      display: inline-block;
+      margin-left: 5px;
+      color: #999;
+      font-size: 14px;
+      cursor: help;
+    }
+    .tooltip .tooltiptext {
+      visibility: hidden;
+      width: 200px;
+      background-color: #555;
+      color: #fff;
+      text-align: center;
+      border-radius: 6px;
+      padding: 5px;
+      position: absolute;
+      z-index: 1;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 12px;
+    }
+    .tooltip:hover .tooltiptext {
+      visibility: visible;
+      opacity: 1;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      margin-top: 5px;
+    }
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+    }
+    .checkbox-group label {
+      display: inline;
+      margin: 0;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 20px 0 10px;
+      color: #333;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+    }
+    .nav-tabs {
+      margin-bottom: 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE and Edge */
+    }
+
+    /* 隐藏滚动条但保持可滚动 */
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      padding: 10px 15px;
+      color: #666;
+      cursor: pointer;
+      position: relative;
+      border-bottom: 2px solid transparent;
+      transition: all 0.3s;
+      flex: 0 0 auto; /* 防止标签被压缩 */
+      white-space: nowrap; /* 防止文字换行 */
+    }
+    .nav-tab.active {
+      color: #1a73e8;
+      border-bottom-color: #1a73e8;
+      font-weight: 500;
+    }
+    .nav-tab:hover:not(.active) {
+      color: #1a73e8;
+      background-color: rgba(26, 115, 232, 0.05);
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .history-preview {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f5f5f5;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .history-preview h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 16px;
+      color: #444;
+    }
+    .history-preview p {
+      margin: 5px 0;
+      color: #666;
+    }
+    .history-preview-empty {
+      text-align: center;
+      color: #999;
+      padding: 20px 0;
+    }
+    .history-preview-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .history-preview-item:last-child {
+      border-bottom: none;
+    }
+    .history-preview-query {
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .history-preview-date {
+      font-size: 12px;
+      color: #999;
+    }
+    .view-all {
+      text-align: center;
+      margin-top: 10px;
+    }
+    .memo-container {
+      padding: 15px;
+    }
+    .memo-input-container {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .memo-input {
+      flex: 1;
+      min-height: 60px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .memo-input:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+    .memo-save-btn {
+      padding: 8px 16px;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      height: fit-content;
+      align-self: flex-start;
+    }
+    .memo-save-btn:hover {
+      background-color: #1557b0;
+    }
+    .memo-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .memo-item {
+      padding: 12px;
+      background-color: #f8f9fa;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      position: relative;
+    }
+    .memo-text {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .memo-time {
+      font-size: 12px;
+      color: #666;
+    }
+    .memo-delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 8px;
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      width: 40px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .memo-item:hover .memo-delete-btn {
+      opacity: 1;
+    }
+    .memo-delete-btn:hover {
+      background-color: #c82333;
+    }
+    .memo-empty {
+      text-align: center;
+      color: #666;
+      padding: 20px;
+    }
+    .memo-tips {
+      background-color: #f8f9fa;
+      border-left: 4px solid #1a73e8;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      border-radius: 4px;
+    }
+    .memo-tips p {
+      margin: 0;
+      font-size: 13px;
+      color: #555;
+      line-height: 1.5;
+    }
+    .memo-tips p:first-child {
+      margin-bottom: 8px;
+    }
+    .memo-tips p:last-child {
+      color: #d93025;
+    }
+    /* 提示词管理样式 */
+    .prompt-container {
+      padding: 15px;
+      position: relative;
+      height: 100%;
+    }
+
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .prompt-header h2 {
+      margin: 0;
+      font-size: 16px;
+      color: #333;
+      font-weight: 600;
+    }
+
+    .prompt-header .btn-primary {
+      padding: 8px 16px;
+      font-size: 14px;
+    }
+
+    .prompt-list {
+      margin-bottom: 20px;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    .prompt-category {
+      margin-bottom: 20px;
+    }
+
+    .prompt-category h3 {
+      font-size: 14px;
+      color: #1a73e8;
+      margin: 0 0 12px 0;
+      padding: 8px 0;
+      border-bottom: 2px solid #e8f0fe;
+    }
+
+    .prompt-item {
+      background-color: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .prompt-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border-color: #1a73e8;
+    }
+
+    .prompt-item-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .prompt-item-description {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .prompt-item-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .floating-add-btn {
+      display: none;
+    }
+
+    /* 修改模态框样式 */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1001;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      position: relative;
+      background-color: white;
+      margin: 20px auto;
+      width: 90%;
+      max-width: 500px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      animation: modalSlideIn 0.3s ease;
+      max-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        transform: translateY(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #333;
+    }
+
+    .close-modal {
+      font-size: 24px;
+      color: #666;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .close-modal:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      background: white;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    /* 自定义滚动条 */
+    .prompt-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .prompt-list::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    .prompt-list::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 4px;
+    }
+
+    .prompt-list::-webkit-scrollbar-thumb:hover {
+      background: #999;
+    }
+
+    /* 调整弹窗中的输入框样式 */
+    .form-input,
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    
+    /* 聊天界面样式 */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 450px;
+      background-color: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 15px;
+      background-color: #f8f9fa;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-header h2 {
+      margin: 0;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .new-chat-btn {
+      padding: 6px 12px;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .new-chat-btn:hover {
+      background-color: #1557b0;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+    }
+
+    .message {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+      width: fit-content;
+      min-width: 48px;
+      margin-bottom: 15px;
+      animation: messageSlideIn 0.3s ease;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    @keyframes messageSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.user {
+      margin-left: auto;
+      align-items: flex-end;
+    }
+
+    .message.assistant {
+      margin-right: auto;
+      align-items: flex-start;
+    }
+
+    .message-content {
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      max-width: 100%;  /* 限制最大宽度 */
+      box-sizing: border-box;
+      white-space: pre-wrap; /* 保留换行符 */
+    }
+    
+    /* 确保AI回复中的段落没有多余空白 */
+    .assistant .message-content p {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+    
+    .assistant .message-content p:last-child {
+      margin-bottom: 0;
+    }
+    
+    /* 确保AI回复中的段落之间没有多余空白 */
+    .assistant .message-content > * {
+      margin-top: 0;
+    }
+
+    /* 修复不同元素之间的间距问题 */
+    .assistant .message-content pre,
+    .assistant .message-content ul,
+    .assistant .message-content ol,
+    .assistant .message-content table {
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    
+    /* 确保相邻元素之间没有多余空白 */
+    .assistant .message-content p + pre,
+    .assistant .message-content pre + p,
+    .assistant .message-content p + ul,
+    .assistant .message-content ul + p,
+    .assistant .message-content p + ol,
+    .assistant .message-content ol + p,
+    .assistant .message-content p + table,
+    .assistant .message-content table + p {
+      margin-top: 10px;
+    }
+    
+    /* 修复表格和代码块在结尾处的多余空白 */
+    .assistant .message-content table:last-child,
+    .assistant .message-content pre:last-child {
+      margin-bottom: 0;
+    }
+    
+    /* 确保最后一个元素没有底部边距 */
+    .assistant .message-content > *:last-child {
+      margin-bottom: 0;
+    }
+
+    /* markdown美化 */
+    .message-content pre {
+      background: #f5f5f5;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-family: 'Fira Mono', 'Consolas', monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 2;
+      -moz-tab-size: 2;
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 8px 0;
+    }
+
+    .message-content pre code {
+      background: none;
+      padding: 0;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      white-space: pre;
+      display: block;
+      overflow-x: auto;
+    }
+
+    .message-content code:not(pre code) {
+      display: inline;
+      padding: 2px 4px;
+      font-size: 13px;
+      background: #f5f5f5;
+      border-radius: 3px;
+      white-space: pre-wrap;
+      font-family: 'Fira Mono', 'Consolas', monospace;
+    }
+
+    .message-content ul, .message-content ol {
+      margin-left: 1.5em;
+      padding-left: 1em;
+    }
+    .message-content table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      white-space: nowrap;  /* 防止表格内容换行 */
+      border-collapse: collapse;
+      margin: 10px 0;
+      background: #fff;
+      -webkit-overflow-scrolling: touch;  /* 在iOS上提供更好的滚动体验 */
+    }
+    .message-content th, .message-content td {
+      border: 1px solid #ddd;
+      padding: 8px 12px;
+      text-align: left;
+      font-size: 14px;
+      min-width: 100px;
+      max-width: none;  /* 移除最大宽度限制 */
+      white-space: normal;  /* 允许单元格内容换行 */
+    }
+    .message-content th {
+      background: #f5f5f5;
+      font-weight: bold;
+    }
+
+    .user .message-content {
+      background-color: #1a73e8;
+      color: white;
+    }
+
+    .assistant .message-content {
+      background-color: #f1f3f4;
+      color: #333;
+    }
+
+    /* 用户消息时间靠右 */
+    .user .message-time {
+      text-align: right;
+      display: block;
+      width: 100%;
+    }
+
+    /* AI消息时间靠左 */
+    .assistant .message-time {
+      text-align: left;
+      display: block;
+      width: 100%;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .chat-input-container {
+      padding: 15px;
+      border-top: 1px solid #eee;
+      background-color: #fff;
+    }
+
+    .chat-input-wrapper {
+      position: relative;
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 14px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      min-height: 44px;
+      max-height: 120px;
+      height: 44px;
+      line-height: 1.6;
+      box-sizing: border-box;
+      background: #fff;
+      display: block;
+      resize: none;
+      overflow-y: auto;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.15);
+    }
+
+    .send-button {
+      padding: 0 28px;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      height: 44px;
+      align-self: center;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    .send-button:hover {
+      background-color: #1557b0;
+    }
+
+    .send-button[disabled] {
+      background-color: #e8eaed;
+      color: #999;
+      cursor: default;
+    }
+
+    .send-button[disabled]:hover {
+      background-color: #e8eaed;
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 10px 15px;
+      background-color: #f1f3f4;
+      border-radius: 12px;
+      width: fit-content;
+      margin-bottom: 15px;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #666;
+      border-radius: 50%;
+      animation: typingAnimation 1.4s infinite;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typingAnimation {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .context-length {
+      font-size: 12px;
+      color: #666;
+      text-align: right;
+      margin-top: 5px;
+    }
+
+    .nav-mask {
+      position: absolute;
+      top: 0;
+      width: 48px;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .nav-mask-right {
+      right: 0;
+      background: linear-gradient(to left, 
+        rgba(249, 249, 249, 0.95) 0%,
+        rgba(249, 249, 249, 0.8) 30%,
+        rgba(249, 249, 249, 0.4) 60%,
+        rgba(249, 249, 249, 0) 100%
+      );
+      opacity: 1;
+    }
+    .nav-mask-left {
+      left: 0;
+      background: linear-gradient(to right,
+        rgba(249, 249, 249, 0.95) 0%,
+        rgba(249, 249, 249, 0.8) 30%,
+        rgba(249, 249, 249, 0.4) 60%,
+        rgba(249, 249, 249, 0) 100%
+      );
+      opacity: 1;
+    }
+
+    /* 添加复制按钮样式 */
+    .memo-edit-btn {
+      position: absolute;
+      top: 8px;
+      right: 104px;
+      padding: 4px 8px;
+      background-color: #28a745;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      width: 40px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .memo-item:hover .memo-edit-btn {
+      opacity: 1;
+    }
+    .memo-edit-btn:hover {
+      background-color: #218838;
+    }
+    
+    .memo-copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 56px;
+      padding: 4px 8px;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      width: 40px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .memo-item:hover .memo-copy-btn {
+      opacity: 1;
+    }
+    .memo-copy-btn:hover {
+      background-color: #1557b0;
+    }
+
+    .badge {
+      font-size: 11px;
+      background-color: #f1f3f4;
+      color: #666;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+      font-weight: normal;
+    }
+    
+    .always-editable {
+      font-size: 11px;
+      background-color: #e8f0fe;
+      color: #1a73e8;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+      font-weight: normal;
+    }
+
+    .chat-dropdown {
+      position: absolute;
+      top: 50px;
+      right: 10px;
+      background: white;
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12), 0 3px 6px rgba(0, 0, 0, 0.08);
+      z-index: 100;
+      width: 320px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding: 10px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .chat-dropdown-item {
+      padding: 12px 12px 12px 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      transition: all 0.2s ease;
+      background-color: #f8f9fa;
+      overflow: hidden;
+      border-left: 3px solid transparent;
+      box-sizing: border-box;
+    }
+    
+    .chat-dropdown-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .chat-dropdown-item:hover {
+      background-color: #f0f7ff;
+      transform: translateY(-1px);
+    }
+    
+    .chat-dropdown-item.active {
+      background-color: #e8f0fe;
+      border-left: 3px solid #1a73e8;
+      padding-left: 15px;
+    }
+    
+    .chat-item-title {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 6px;
+      padding-right: 30px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      display: block;
+      box-sizing: border-box;
+    }
+    
+    .chat-item-date {
+      font-size: 12px;
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .chat-item-date::before {
+      content: '';
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpolyline points='12 6 12 12 16 14'%3E%3C/polyline%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+    
+    .chat-item-delete {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      background: none;
+      border: none;
+      color: #999;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      line-height: 1;
+      text-align: center;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    
+    .chat-item-delete:hover {
+      background-color: #fee7e7;
+      color: #d93025;
+    }
+    
+    .chat-dropdown-empty {
+      padding: 20px;
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      background-color: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .history-chat-btn {
+      padding: 6px 12px;
+      background: linear-gradient(135deg, #4776E6 0%, #8E54E9 100%);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    
+    .history-chat-btn:hover {
+      background: linear-gradient(135deg, #3a61c9 0%, #7a46cc 100%);
+      transform: translateY(-1px);
+    }
+    .welcome-tip {
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      padding: 12px 14px;
+      margin: 0 0 16px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .welcome-tip-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .welcome-tip-privacy {
+      margin-top: 6px;
+      font-size: 12px;
+    }
+
+    .privacy-note {
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="images/icon48.png" alt="划词速解">
+      <h1>划词速解</h1>
+    </div>
+    
+    <div style="position: relative;">
+      <div class="nav-tabs">
+        <div class="nav-tab active" data-tab="settings">设置</div>
+        <div class="nav-tab" data-tab="memo">备忘录</div>
+        <div class="nav-tab" data-tab="prompts">提示词</div>
+        <div class="nav-tab" data-tab="chat">对话</div>
+        <div class="nav-tab" data-tab="history">历史记录</div>
+        <div class="nav-tab" data-tab="codec">编码/解码</div>
+        <div class="nav-tab" data-tab="request">发包工具</div>
+        <div class="nav-tab" data-tab="proxy">代理</div>
+      </div>
+      <div id="rightMask" class="nav-mask nav-mask-right"></div>
+      <div id="leftMask" class="nav-mask nav-mask-left" style="display:none;"></div>
+    </div>
+    
+    <div id="settings" class="tab-content active">
+      <div id="welcomeTip" class="welcome-tip" style="display: none;">
+        <div class="welcome-tip-title">第一次使用</div>
+        <div>1. 填入 API Key，点底部「保存」<br>2. 在网页里选中文字，点旁边出现的「解释」</div>
+        <div class="welcome-tip-privacy">Key 只保存在本地；选中文字和附近上下文会发送到你配置的 API。</div>
+      </div>
+
+      <div class="section-title">API设置</div>
+      
+      <div class="form-group">
+        <label for="apiUrl">API地址 <span class="tooltip">?<span class="tooltiptext">OpenAI或兼容OpenAI协议的API地址</span></span></label>
+        <input type="text" id="apiUrl" placeholder="例如: https://api.deepseek.com/chat/completions">
+      </div>
+      
+      <div class="form-group">
+        <label for="apiKey">API密钥 <span class="tooltip">?<span class="tooltiptext">您的API访问密钥</span></span></label>
+        <div class="password-container">
+          <input type="password" id="apiKey" placeholder="输入您的API密钥">
+          <button type="button" class="toggle-password" id="togglePassword">显示</button>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="model">AI模型</label>
+        <select id="model">
+          <option value="deepseek-flash">DeepSeek V4.1 Flash（deepseek-flash，推荐）</option>
+          <option value="deepseek-v4-pro">DeepSeek V4 Pro（deepseek-v4-pro）</option>
+          <option value="gpt-4o-mini">GPT-4o-mini</option>
+          <option value="gpt-4o">GPT-4o</option>
+          <option value="gpt-4">GPT-4</option>
+          <option value="gpt-3.5-turbo">GPT-3.5-Turbo</option>
+          <option value="claude-3-opus">Claude-3-Opus</option>
+          <option value="claude-3-sonnet">Claude-3-Sonnet</option>
+          <option value="gemini-pro">Gemini Pro</option>
+          <option value="custom">自定义</option>
+        </select>
+      </div>
+      
+      <div class="form-group" id="customModelContainer" style="display: none;">
+        <label for="customModel">自定义模型名称</label>
+        <input type="text" id="customModel" placeholder="输入模型名称">
+      </div>
+      
+      <p class="privacy-note">选中文字、所在代码块和附近上下文会发送到你配置的 API。API Key 只保存在本机浏览器，不会上传到其他地方。</p>
+      
+      <div class="section-title">显示设置</div>
+      
+      <div class="form-group">
+        <label for="prompt">默认提示词 <span class="tooltip">?<span class="tooltiptext">划词后生效。这段指令会拼在你选中的内容前面，决定 AI 的回答风格</span></span></label>
+        <textarea id="prompt" class="form-input" rows="4" placeholder="例如: 用大白话解释我选中的内容..."></textarea>
+      </div>
+      
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="useMarkdown">
+          <label for="useMarkdown">使用Markdown渲染 <span class="tooltip">?<span class="tooltiptext">启用后将使用Markdown格式渲染AI回复，支持标题、列表、代码块等</span></span></label>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="saveHistory" checked>
+          <label for="saveHistory">保存搜索历史 <span class="tooltip">?<span class="tooltiptext">保存您的搜索记录，以便稍后查看</span></span></label>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="historyRetention">历史记录保留时间</label>
+        <select id="historyRetention">
+          <option value="1">1天</option>
+          <option value="3">3天</option>
+          <option value="7" selected>7天</option>
+          <option value="14">14天</option>
+          <option value="30">30天</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="maxChatHistory">最大对话历史数量 <span class="tooltip">?<span class="tooltiptext">设置保存的最大对话数量，超过此数量将自动删除最旧的对话</span></span></label>
+        <input type="number" id="maxChatHistory" min="1" max="100" value="20" class="form-input">
+      </div>
+      
+      <div class="btn-group">
+        <button id="saveBtn">保存设置</button>
+      </div>
+      
+      <div id="status" class="status">✓ 设置已保存!</div>
+    </div>
+    
+    <div id="memo" class="tab-content active">
+      <div class="memo-container">
+        <div class="memo-tips">
+          <p>📝 备忘录将保存在当前浏览器中</p>
+          <p>💡 提示：为了防止数据丢失，建议定期导出重要内容到本地文件</p>
+        </div>
+        <div class="memo-input-container">
+          <textarea class="memo-input" placeholder="输入新的备忘录..."></textarea>
+          <button class="memo-save-btn">保存</button>
+        </div>
+        <div class="memo-list">
+          <!-- 备忘录列表将在这里动态生成 -->
+        </div>
+      </div>
+    </div>
+    
+    <div id="prompts" class="tab-content">
+      <div class="prompt-container">
+        <div class="prompt-header">
+          <h2>提示词管理</h2>
+          <button id="newPromptBtn" class="btn-primary">新建提示词</button>
+        </div>
+        <div id="promptList" class="prompt-list">
+          <!-- 提示词列表将通过JavaScript动态加载 -->
+        </div>
+
+        <div id="newPromptModal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>新建提示词</h3>
+              <span class="close-modal">&times;</span>
+            </div>
+            
+            <div class="modal-body">
+              <div class="form-group">
+                <label>提示词标题</label>
+                <input type="text" id="promptTitle" placeholder="输入提示词标题">
+              </div>
+              
+              <div class="form-group">
+                <label>分类</label>
+                <select id="promptCategory">
+                  <option value="通用">通用</option>
+                  <option value="翻译">翻译</option>
+                  <option value="代码">代码</option>
+                  <option value="写作">写作</option>
+                  <option value="分析">分析</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label>提示词内容</label>
+                <textarea id="promptContent" rows="4" placeholder="输入提示词内容..." class="form-input"></textarea>
+              </div>
+              
+              <div class="form-group">
+                <label>描述（可选）</label>
+                <input type="text" id="promptDescription" placeholder="简短描述">
+              </div>
+            </div>
+            
+            <div class="modal-footer">
+              <button id="cancelPrompt" class="btn-secondary">取消</button>
+              <button id="savePrompt" class="btn-primary">保存</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="chat" class="tab-content">
+      <div class="chat-container">
+        <div class="chat-header">
+          <h2>AI 对话</h2>
+          <div style="display: flex; gap: 10px; margin-left: auto;">
+            <button class="history-chat-btn">
+              <span>历史对话</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+            <button class="new-chat-btn">
+              <span>新对话</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        
+        <div class="chat-messages">
+          <!-- 消息将通过JavaScript动态添加 -->
+        </div>
+        
+        <div class="chat-input-container">
+          <div class="chat-input-wrapper">
+            <textarea
+              class="chat-input"
+              placeholder="输入消息，按Enter发送"
+              rows="1"
+            ></textarea>
+            <button class="send-button">发送</button>
+          </div>
+          <div class="context-length">当前对话长度：0</div>
+        </div>
+      </div>
+    </div>
+    
+    <div id="history" class="tab-content">
+      <div class="history-preview">
+        <h3>最近的搜索</h3>
+        <div id="historyPreviewList"></div>
+        <button id="viewAllHistoryBtn" class="btn-outline">查看全部历史</button>
+      </div>
+    </div>
+    <div id="codec" class="tab-content">
+      <div class="section-title">编码/解码工具</div>
+      <div class="form-group">
+        <label for="codecType">类型</label>
+        <select id="codecType">
+          <option value="unicode">Unicode</option>
+          <option value="utf8">UTF-8</option>
+          <option value="base64">Base64</option>
+          <option value="base32">Base32</option>
+          <option value="url">URL</option>
+          <option value="uricomponent">URI Component</option>
+          <option value="htmlentity">HTML实体</option>
+          <option value="hex">Hex</option>
+          <option value="binary">二进制</option>
+          <option value="ascii">ASCII码</option>
+          <option value="timestamp">Unix时间戳</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="codecInput">输入内容</label>
+        <textarea id="codecInput" rows="4" placeholder="请输入要编码或解码的内容"></textarea>
+      </div>
+      <div class="btn-group btn-group-right">
+        <button id="encodeBtn">编码</button>
+        <button id="decodeBtn">解码</button>
+      </div>
+      <div class="form-group">
+        <label for="codecOutput">结果</label>
+        <div style="position: relative;">
+          <textarea id="codecOutput" rows="4" readonly placeholder="结果会显示在这里" style="flex:1;"></textarea>
+          <button id="copyCodecOutputBtn" title="复制结果" style="background: none; border: none; cursor: pointer; position: absolute; right: 12px; top: 12px; padding: 0; display: flex; align-items: center; justify-content: center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="8" width="10" height="12" rx="2" stroke="#1a73e8" stroke-width="2" fill="#fff"/>
+              <rect x="4" y="4" width="10" height="12" rx="2" stroke="#1a73e8" stroke-width="2" fill="#fff"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="request" class="tab-content">
+      <div class="section-title">HTTP请求工具</div>
+      <div class="form-group">
+        <label for="requestMethod">请求方法</label>
+        <select id="requestMethod">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="DELETE">DELETE</option>
+          <option value="PATCH">PATCH</option>
+          <option value="HEAD">HEAD</option>
+          <option value="OPTIONS">OPTIONS</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="requestUrl">请求URL</label>
+        <input type="text" id="requestUrl" placeholder="https://example.com/api">
+      </div>
+      
+      <div class="form-group">
+        <label for="requestHeaders">请求头 (JSON格式)</label>
+        <textarea id="requestHeaders" rows="4" placeholder='{"Content-Type": "application/json"}'></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label for="requestBody">请求体</label>
+        <textarea id="requestBody" rows="4" placeholder="请输入请求体内容"></textarea>
+      </div>
+      
+      <div class="btn-group btn-group-right">
+        <button id="clearRequestBtn" class="btn-outline">清空</button>
+        <button id="sendRequestBtn">发送请求</button>
+      </div>
+      
+      <div class="form-group">
+        <label for="responseOutput">响应结果</label>
+        <div style="position: relative;">
+          <textarea id="responseOutput" rows="6" readonly placeholder="响应结果会显示在这里"></textarea>
+          <button id="copyResponseBtn" title="复制结果" style="background: none; border: none; cursor: pointer; position: absolute; right: 12px; top: 12px; padding: 0; display: flex; align-items: center; justify-content: center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="8" width="10" height="12" rx="2" stroke="#1a73e8" stroke-width="2" fill="#fff"/>
+              <rect x="4" y="4" width="10" height="12" rx="2" stroke="#1a73e8" stroke-width="2" fill="#fff"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div id="proxy" class="tab-content">
+      <div class="section-title">代理切换</div>
+      
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="proxyEnabled">
+          <label for="proxyEnabled">启用代理</label>
+          <span class="tooltip">?<span class="tooltiptext">勾选此项以启用代理配置。即使不启用，您也可以编辑代理地址和端口等基本设置。</span></span>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="proxyMode">代理模式</label>
+        <select id="proxyMode">
+          <option value="direct">直接连接</option>
+          <option value="auto_detect">自动检测</option>
+          <option value="pac_script">PAC脚本</option>
+          <option value="fixed_servers">固定服务器</option>
+          <option value="system">系统代理</option>
+        </select>
+      </div>
+      
+      <div id="pacScriptSettings" class="proxy-settings" style="display:none;">
+        <div class="form-group">
+          <label for="pacScriptUrl">PAC 脚本 URL <span class="badge">需要启用代理</span></label>
+          <input type="text" id="pacScriptUrl" placeholder="https://example.com/proxy.pac">
+        </div>
+      </div>
+      
+      <div id="fixedServersSettings" class="proxy-settings" style="display:none;">
+        <div class="form-group">
+          <label for="proxyScheme">代理协议</label>
+          <select id="proxyScheme">
+            <option value="http">HTTP</option>
+            <option value="https">HTTPS</option>
+            <option value="socks4">SOCKS4</option>
+            <option value="socks5">SOCKS5</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="proxyHost">代理服务器 <span class="always-editable">始终可编辑</span></label>
+          <input type="text" id="proxyHost" placeholder="proxy.example.com 或 192.168.1.1">
+        </div>
+        
+        <div class="form-group">
+          <label for="proxyPort">端口 <span class="always-editable">始终可编辑</span></label>
+          <input type="number" id="proxyPort" placeholder="8080">
+        </div>
+        
+        <div class="form-group">
+          <div class="checkbox-group">
+            <input type="checkbox" id="proxyAuthRequired">
+            <label for="proxyAuthRequired">需要认证 <span class="badge">需要启用代理</span></label>
+            <span class="tooltip">?<span class="tooltiptext">注意: HTTP/HTTPS代理的认证可能需要在浏览器认证提示中手动输入</span></span>
+          </div>
+        </div>
+        
+        <div id="proxyAuthSettings" style="display:none;">
+          <div class="form-group">
+            <label for="proxyUsername">用户名</label>
+            <input type="text" id="proxyUsername" placeholder="username">
+          </div>
+          
+          <div class="form-group">
+            <label for="proxyPassword">密码</label>
+            <div class="password-container">
+              <input type="password" id="proxyPassword" placeholder="password">
+              <button type="button" class="toggle-password" id="toggleProxyPassword">显示</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="bypassList">不使用代理的地址 <span class="badge">需要启用代理</span></label>
+          <textarea id="bypassList" rows="3" placeholder="每行一个地址，如：*.google.com, localhost, 192.168.1.*"></textarea>
+          <div style="font-size: 12px; color: #666; margin-top: 4px;">
+            提示：支持通配符 (*) 匹配，例如 *.example.com
+          </div>
+        </div>
+      </div>
+      
+      <div class="proxy-info-panel" style="margin: 15px 0; padding: 12px 15px; background-color: #f8f9fa; border-left: 4px solid #1a73e8; border-radius: 4px;">
+        <p style="margin: 0 0 8px 0; font-size: 14px; color: #555;">
+          <b>提示</b>: 您可以随时编辑代理服务器地址和端口等基本设置，无需先启用代理。配置完成后，勾选"启用代理"并点击"保存设置"即可应用。
+        </p>
+        <p style="margin: 0; font-size: 13px; color: #666;">
+          对于HTTP/HTTPS代理的认证，Chrome可能会弹出额外的认证对话框，需要手动输入凭据。
+        </p>
+      </div>
+      
+      <div class="btn-group">
+        <button id="testProxyBtn" class="btn-outline">测试连接</button>
+        <button id="saveProxyBtn">保存设置</button>
+        <button id="helpProxyBtn" class="btn-outline" style="margin-left: auto;">帮助</button>
+      </div>
+      
+      <div id="proxyStatus" class="status"></div>
+      
+      <div class="form-group" style="margin-top: 20px;">
+        <div class="section-title">代理配置管理</div>
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+          <select id="proxyConfigList" style="flex: 1;">
+            <option value="">-- 选择已保存的配置 --</option>
+          </select>
+          <button id="loadProxyConfigBtn" class="btn-outline" style="white-space: nowrap;">加载</button>
+          <button id="deleteProxyConfigBtn" class="btn-outline" style="white-space: nowrap;">删除</button>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+          <input type="text" id="proxyConfigName" placeholder="配置名称" style="flex: 1;">
+          <button id="saveProxyConfigBtn" class="btn-outline" style="white-space: nowrap;">另存为</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="marked.min.js"></script>
+  <script src="purify.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html> 
