@@ -35,6 +35,16 @@ git push origin v1.5.0
 
 `.github/workflows/release.yml` 会自动跑检查、打 zip，并创建 GitHub Release。zip 里包含加载扩展所需的全部文件。
 
+> 如果 push 时提示 `refusing to allow an OAuth App to create or update workflow`，说明 `gh` 的 token 缺少 `workflow` scope。先运行：
+>
+> ```bash
+> gh auth refresh -h github.com -s workflow
+> ```
+>
+> 完成浏览器授权后，再 `git add .github/workflows && git commit -m "ci: add workflows" && git push`。
+>
+> 当前仓库是通过 `gh` 的 OAuth token 推送的，首次推送时跳过了 workflow 文件；补授权后把它们加回去即可。
+
 ## 4. 发布前检查
 
 - [ ] `npm run check` 通过
