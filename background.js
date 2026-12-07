@@ -336,7 +336,7 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
       console.log('代理设置已更改，重新应用代理配置');
       chrome.storage.local.get({
         proxyEnabled: false,
-        proxyMode: 'direct',
+        proxyMode: 'system',
         pacScriptUrl: '',
         proxyScheme: 'http',
         proxyHost: '',
