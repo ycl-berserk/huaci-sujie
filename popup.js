@@ -3384,7 +3384,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 如果禁用代理，更新状态信息
     if (!enabled) {
-      proxyStatus.textContent = '当前状态: 直接连接（无代理）';
+      proxyStatus.textContent = '当前状态: 跟随系统代理（清除本扩展的代理设置）';
       proxyStatus.style.color = '#666';
       proxyStatus.style.display = 'block';
       
@@ -3659,7 +3659,7 @@ document.addEventListener('DOMContentLoaded', function() {
   function loadProxySettings() {
     chrome.storage.local.get({
       proxyEnabled: false,
-      proxyMode: 'direct',
+      proxyMode: 'system',
       pacScriptUrl: '',
       proxyScheme: 'http',
       proxyHost: '',
@@ -3758,17 +3758,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // 应用代理设置
   function applyProxySettings(settings) {
-    // 如果未启用代理，设置为直接连接
+    // 如果未启用代理，清除本扩展设置的代理，恢复浏览器/系统代理
+    // 注意：不能设为 direct，否则会绕过系统代理（Clash/V2Ray 等）
     if (!settings.proxyEnabled) {
-      chrome.proxy.settings.set({
-        value: { mode: 'direct' },
+      chrome.proxy.settings.clear({
         scope: 'regular'
       }, function() {
         if (chrome.runtime.lastError) {
-          console.error('禁用代理失败:', chrome.runtime.lastError);
-          showToast('禁用代理失败:' + chrome.runtime.lastError.message, 'error');
+          console.error('恢复系统代理失败:', chrome.runtime.lastError);
+          showToast('恢复系统代理失败:' + chrome.runtime.lastError.message, 'error');
         } else {
-          console.log('已禁用代理，设置为直接连接');
+          console.log('已关闭扩展代理，恢复系统代理设置');
         }
       });
       return;

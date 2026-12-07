@@ -72,16 +72,17 @@ migrateDefaultPrompt();
 
 // 应用代理设置
 function applyProxySettings(settings) {
-  // 如果未启用代理，设置为直接连接
+  // 如果未启用代理，清除本扩展设置的代理，恢复浏览器/系统代理
+  // 注意：这里不能设为 direct，否则会绕过系统代理（例如 Clash/V2Ray），
+  // 导致用户明明开着代理却所有网站都直连失败
   if (!settings || !settings.proxyEnabled) {
-    chrome.proxy.settings.set({
-      value: { mode: 'direct' },
+    chrome.proxy.settings.clear({
       scope: 'regular'
     }, function() {
       if (chrome.runtime.lastError) {
-        console.error('禁用代理失败:', chrome.runtime.lastError);
+        console.error('恢复系统代理失败:', chrome.runtime.lastError);
       } else {
-        console.log('已禁用代理，设置为直接连接');
+        console.log('已关闭扩展代理，恢复系统代理设置');
       }
     });
     return;
@@ -264,7 +265,7 @@ chrome.runtime.onInstalled.addListener(function() {
   // 加载并应用代理设置
   chrome.storage.local.get({
     proxyEnabled: false,
-    proxyMode: 'direct',
+    proxyMode: 'system',
     pacScriptUrl: '',
     proxyScheme: 'http',
     proxyHost: '',
