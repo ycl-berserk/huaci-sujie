@@ -70,107 +70,6 @@ function migrateModelNames() {
 migrateModelNames();
 migrateDefaultPrompt();
 
-// 应用代理设置
-function applyProxySettings(settings) {
-  // 如果未启用代理，清除本扩展设置的代理，恢复浏览器/系统代理
-  // 注意：这里不能设为 direct，否则会绕过系统代理（例如 Clash/V2Ray），
-  // 导致用户明明开着代理却所有网站都直连失败
-  if (!settings || !settings.proxyEnabled) {
-    chrome.proxy.settings.clear({
-      scope: 'regular'
-    }, function() {
-      if (chrome.runtime.lastError) {
-        console.error('恢复系统代理失败:', chrome.runtime.lastError);
-      } else {
-        console.log('已关闭扩展代理，恢复系统代理设置');
-      }
-    });
-    return;
-  }
-
-  // 构建代理配置
-  let config = {};
-
-  try {
-    switch (settings.proxyMode) {
-      case 'direct':
-        config = { mode: 'direct' };
-        break;
-        
-      case 'auto_detect':
-        config = { mode: 'auto_detect' };
-        break;
-        
-      case 'pac_script':
-        config = {
-          mode: 'pac_script',
-          pacScript: {
-            url: settings.pacScriptUrl,
-            mandatory: true
-          }
-        };
-        break;
-        
-      case 'fixed_servers':
-        // 处理绕过列表
-        const bypassList = settings.bypassList
-          .split(/[,\n]/)
-          .map(item => item.trim())
-          .filter(item => item);
-        
-        // 构建代理服务器配置
-        let singleProxy = {
-          scheme: settings.proxyScheme,
-          host: settings.proxyHost,
-          port: parseInt(settings.proxyPort, 10)
-        };
-        
-        // 如果需要认证，添加认证信息
-        if (settings.proxyAuthRequired && settings.proxyUsername && settings.proxyPassword) {
-          // 注意：只有SOCKS4/5代理支持在配置中直接设置认证信息
-          if (settings.proxyScheme === 'socks4' || settings.proxyScheme === 'socks5') {
-            singleProxy.username = settings.proxyUsername;
-            singleProxy.password = settings.proxyPassword;
-          } else {
-            console.log('注意: HTTP/HTTPS代理的认证需要在浏览器弹出的认证窗口中手动输入');
-          }
-        }
-        
-        config = {
-          mode: 'fixed_servers',
-          rules: {
-            singleProxy: singleProxy,
-            bypassList: bypassList
-          }
-        };
-        break;
-        
-      case 'system':
-        config = { mode: 'system' };
-        break;
-    }
-
-    // 应用代理设置
-    chrome.proxy.settings.set({
-      value: config,
-      scope: 'regular'
-    }, function() {
-      if (chrome.runtime.lastError) {
-        console.error('代理设置应用失败:', chrome.runtime.lastError);
-      } else {
-        console.log('代理设置已应用:', config);
-      }
-    });
-    
-    // 输出当前活跃的代理设置，用于调试
-    chrome.proxy.settings.get({}, function(details) {
-      console.log('当前活跃的代理设置:', details);
-    });
-  } catch (error) {
-    console.error('应用代理设置时发生错误:', error);
-  }
-}
-
 // 更新上下文菜单
 function updateContextMenus() {
   // 先移除所有现有的菜单项
@@ -262,22 +161,6 @@ chrome.runtime.onInstalled.addListener(function() {
     historyRetentionDays = data.historyRetention;
   });
   
-  // 加载并应用代理设置
-  chrome.storage.local.get({
-    proxyEnabled: false,
-    proxyMode: 'system',
-    pacScriptUrl: '',
-    proxyScheme: 'http',
-    proxyHost: '',
-    proxyPort: 8080,
-    proxyAuthRequired: false,
-    proxyUsername: '',
-    proxyPassword: '',
-    bypassList: 'localhost, 127.0.0.1, <local>'
-  }, function(data) {
-    applyProxySettings(data);
-  });
-  
   // 打开设置页面
   chrome.tabs.create({
     url: 'popup.html'
@@ -315,39 +198,6 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
       console.debug('最大对话历史数量已更新:', changes.maxChatHistory.newValue);
       // 立即执行一次清理
       cleanupHistory();
-    }
-    
-    // 监听代理设置变化
-    const proxySettings = [
-      'proxyEnabled', 'proxyMode', 'pacScriptUrl', 'proxyScheme',
-      'proxyHost', 'proxyPort', 'proxyAuthRequired',
-      'proxyUsername', 'proxyPassword', 'bypassList'
-    ];
-    
-    let proxyChanged = false;
-    for (const key of proxySettings) {
-      if (changes[key]) {
-        proxyChanged = true;
-        break;
-      }
-    }
-    
-    if (proxyChanged) {
-      console.log('代理设置已更改，重新应用代理配置');
-      chrome.storage.local.get({
-        proxyEnabled: false,
-        proxyMode: 'system',
-        pacScriptUrl: '',
-        proxyScheme: 'http',
-        proxyHost: '',
-        proxyPort: 8080,
-        proxyAuthRequired: false,
-        proxyUsername: '',
-        proxyPassword: '',
-        bypassList: 'localhost, 127.0.0.1, <local>'
-      }, function(data) {
-        applyProxySettings(data);
-      });
     }
   }
 });

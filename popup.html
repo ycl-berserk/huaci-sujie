@@ -1186,7 +1186,6 @@
         <div class="nav-tab" data-tab="history">历史记录</div>
         <div class="nav-tab" data-tab="codec">编码/解码</div>
         <div class="nav-tab" data-tab="request">发包工具</div>
-        <div class="nav-tab" data-tab="proxy">代理</div>
       </div>
       <div id="rightMask" class="nav-mask nav-mask-right"></div>
       <div id="leftMask" class="nav-mask nav-mask-left" style="display:none;"></div>
@@ -1485,124 +1484,6 @@
       </div>
     </div>
     
-    <div id="proxy" class="tab-content">
-      <div class="section-title">代理切换</div>
-      
-      <div class="form-group">
-        <div class="checkbox-group">
-          <input type="checkbox" id="proxyEnabled">
-          <label for="proxyEnabled">启用代理</label>
-          <span class="tooltip">?<span class="tooltiptext">勾选此项以启用代理配置。即使不启用，您也可以编辑代理地址和端口等基本设置。</span></span>
-        </div>
-      </div>
-      
-      <div class="form-group">
-        <label for="proxyMode">代理模式</label>
-        <select id="proxyMode">
-          <option value="direct">直接连接</option>
-          <option value="auto_detect">自动检测</option>
-          <option value="pac_script">PAC脚本</option>
-          <option value="fixed_servers">固定服务器</option>
-          <option value="system">系统代理</option>
-        </select>
-      </div>
-      
-      <div id="pacScriptSettings" class="proxy-settings" style="display:none;">
-        <div class="form-group">
-          <label for="pacScriptUrl">PAC 脚本 URL <span class="badge">需要启用代理</span></label>
-          <input type="text" id="pacScriptUrl" placeholder="https://example.com/proxy.pac">
-        </div>
-      </div>
-      
-      <div id="fixedServersSettings" class="proxy-settings" style="display:none;">
-        <div class="form-group">
-          <label for="proxyScheme">代理协议</label>
-          <select id="proxyScheme">
-            <option value="http">HTTP</option>
-            <option value="https">HTTPS</option>
-            <option value="socks4">SOCKS4</option>
-            <option value="socks5">SOCKS5</option>
-          </select>
-        </div>
-        
-        <div class="form-group">
-          <label for="proxyHost">代理服务器 <span class="always-editable">始终可编辑</span></label>
-          <input type="text" id="proxyHost" placeholder="proxy.example.com 或 192.168.1.1">
-        </div>
-        
-        <div class="form-group">
-          <label for="proxyPort">端口 <span class="always-editable">始终可编辑</span></label>
-          <input type="number" id="proxyPort" placeholder="8080">
-        </div>
-        
-        <div class="form-group">
-          <div class="checkbox-group">
-            <input type="checkbox" id="proxyAuthRequired">
-            <label for="proxyAuthRequired">需要认证 <span class="badge">需要启用代理</span></label>
-            <span class="tooltip">?<span class="tooltiptext">注意: HTTP/HTTPS代理的认证可能需要在浏览器认证提示中手动输入</span></span>
-          </div>
-        </div>
-        
-        <div id="proxyAuthSettings" style="display:none;">
-          <div class="form-group">
-            <label for="proxyUsername">用户名</label>
-            <input type="text" id="proxyUsername" placeholder="username">
-          </div>
-          
-          <div class="form-group">
-            <label for="proxyPassword">密码</label>
-            <div class="password-container">
-              <input type="password" id="proxyPassword" placeholder="password">
-              <button type="button" class="toggle-password" id="toggleProxyPassword">显示</button>
-            </div>
-          </div>
-        </div>
-        
-        <div class="form-group">
-          <label for="bypassList">不使用代理的地址 <span class="badge">需要启用代理</span></label>
-          <textarea id="bypassList" rows="3" placeholder="每行一个地址，如：*.google.com, localhost, 192.168.1.*"></textarea>
-          <div style="font-size: 12px; color: #666; margin-top: 4px;">
-            提示：支持通配符 (*) 匹配，例如 *.example.com
-          </div>
-        </div>
-      </div>
-      
-      <div class="proxy-info-panel" style="margin: 15px 0; padding: 12px 15px; background-color: #f8f9fa; border-left: 4px solid #1a73e8; border-radius: 4px;">
-        <p style="margin: 0 0 8px 0; font-size: 14px; color: #555;">
-          <b>提示</b>: 您可以随时编辑代理服务器地址和端口等基本设置，无需先启用代理。配置完成后，勾选"启用代理"并点击"保存设置"即可应用。
-        </p>
-        <p style="margin: 0 0 8px 0; font-size: 13px; color: #666;">
-          取消勾选"启用代理"并保存后，扩展只会清除自己设置的代理，浏览器会回到系统代理（Chrome/Edge 设置或 Clash、V2Ray 等系统代理），<b>不会</b>强制直连。
-        </p>
-        <p style="margin: 0; font-size: 13px; color: #666;">
-          对于HTTP/HTTPS代理的认证，Chrome可能会弹出额外的认证对话框，需要手动输入凭据。
-        </p>
-      </div>
-      
-      <div class="btn-group">
-        <button id="testProxyBtn" class="btn-outline">测试连接</button>
-        <button id="saveProxyBtn">保存设置</button>
-        <button id="helpProxyBtn" class="btn-outline" style="margin-left: auto;">帮助</button>
-      </div>
-      
-      <div id="proxyStatus" class="status"></div>
-      
-      <div class="form-group" style="margin-top: 20px;">
-        <div class="section-title">代理配置管理</div>
-        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-          <select id="proxyConfigList" style="flex: 1;">
-            <option value="">-- 选择已保存的配置 --</option>
-          </select>
-          <button id="loadProxyConfigBtn" class="btn-outline" style="white-space: nowrap;">加载</button>
-          <button id="deleteProxyConfigBtn" class="btn-outline" style="white-space: nowrap;">删除</button>
-        </div>
-        
-        <div style="display: flex; gap: 10px;">
-          <input type="text" id="proxyConfigName" placeholder="配置名称" style="flex: 1;">
-          <button id="saveProxyConfigBtn" class="btn-outline" style="white-space: nowrap;">另存为</button>
-        </div>
-      </div>
-    </div>
   </div>
   
   <script src="marked.min.js"></script>
