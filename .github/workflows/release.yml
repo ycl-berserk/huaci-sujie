@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check
+        run: npm run check
+
+      - name: Package extension
+        run: |
+          mkdir -p dist
+          zip -r "dist/huaci-sujie-${GITHUB_REF_NAME}.zip" \
+            manifest.json background.js content.js content.css \
+            popup.html popup.js history.html history.js \
+            marked.min.js purify.min.js images LICENSE THIRD_PARTY_NOTICES.md
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
