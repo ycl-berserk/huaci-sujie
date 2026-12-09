@@ -429,6 +429,35 @@
   height: auto !important;
 }
 
+.ai-search-result-sources {
+  margin-top: 14px;
+  padding-top: 8px;
+  border-top: 1px solid #000;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #000;
+}
+
+.ai-search-result-sources-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.ai-search-result-sources ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.ai-search-result-sources li {
+  margin: 2px 0;
+}
+
+.ai-search-result-sources a {
+  color: #000 !important;
+  text-decoration: underline;
+  word-break: break-all;
+}
+
 .ai-search-result-loading {
   display: flex;
   justify-content: center;

@@ -4,6 +4,7 @@ let aiSearchButton = null;
 let selectedText = '';
 let selectionContext = ''; // 选中位置附近的页面内容
 let rawResult = ''; // 存储原始结果文本
+let currentCitations = []; // 当前回答的联网来源
 let isMarkdownMode = true; // 默认使用Markdown模式
 let currentSearchId = null; // 当前搜索的ID
 let conversationHistory = []; // 存储对话历史
@@ -110,6 +111,15 @@ function handleAISearchButtonClick(e) {
     e.preventDefault();
     e.stopPropagation();
   }
+
+  // 扩展被重载/移动后，旧页面里的内容脚本会失联；先给出明确提示
+  if (!chrome.runtime || !chrome.runtime.id) {
+    createAISearchResultWindow();
+    showErrorState('扩展已更新', '请刷新当前页面（Ctrl+F5）后再试。');
+    hideAISearchButton();
+    return;
+  }
+
   if (selectedText) {
     // 确保选中的文本保留换行符
     selectedText = selectedText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
@@ -633,6 +643,34 @@ function escapeHtmlText(str) {
   });
 }
 
+// 渲染联网来源
+function renderCitations(container) {
+  if (!currentCitations || currentCitations.length === 0) return;
+
+  const box = document.createElement('div');
+  box.className = 'ai-search-result-sources';
+
+  const title = document.createElement('div');
+  title.className = 'ai-search-result-sources-title';
+  title.textContent = '来源';
+  box.appendChild(title);
+
+  const list = document.createElement('ul');
+  currentCitations.forEach(function(citation) {
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = citation.url;
+    link.textContent = citation.title || citation.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    li.appendChild(link);
+    list.appendChild(li);
+  });
+  box.appendChild(list);
+
+  container.appendChild(box);
+}
+
 // 更新结果内容
 async function updateResultContent(result) {
   if (!result) {
@@ -707,6 +745,8 @@ async function updateResultContent(result) {
       content.style.setProperty('color', '#000', 'important');
       content.textContent = result || '内容为空';
     }
+
+    renderCitations(content);
 
     // 验证内容是否成功显示
     if (!content.textContent && !content.innerHTML) {
@@ -874,14 +914,56 @@ function runNetworkDiagnostics(container) {
   });
 }
 
+// 从 DeepSeek 响应里提取联网来源，只保留 http/https
+function collectCitations(message) {
+  const found = new Map();
+  const add = function(url, title) {
+    if (!url) return;
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch (e) {
+      return;
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
+    if (!found.has(url)) {
+      found.set(url, { url: url, title: title || parsed.hostname });
+    }
+  };
+
+  if (Array.isArray(message.annotations)) {
+    message.annotations.forEach(function(a) {
+      if (a && a.url_citation) add(a.url_citation.url, a.url_citation.title);
+    });
+  }
+  if (Array.isArray(message.server_tool_calls)) {
+    message.server_tool_calls.forEach(function(step) {
+      (step.calls || []).forEach(function(call) {
+        (call.sources || []).forEach(function(src) {
+          add(src.url, src.title);
+        });
+        if (call.page && call.page.url) add(call.page.url, call.page.title);
+      });
+    });
+  }
+
+  return Array.from(found.values()).slice(0, 8);
+}
+
 // 发送API请求获取AI响应
-async function fetchAIResponse(apiUrl, apiKey, model, messages) {
+async function fetchAIResponse(apiUrl, apiKey, model, messages, useWebSearch = false) {
   try {
     console.log('开始API请求:', { 
       url: apiUrl, 
       model: model,
       messagesCount: Array.isArray(messages) ? messages.length : 1
     });
+
+    const isDeepSeek = /deepseek/i.test(String(model)) || /deepseek\.com/i.test(String(apiUrl));
+    const canSearch = isDeepSeek && /deepseek-flash/i.test(String(model));
+    const wantSearch = Boolean(useWebSearch);
+    const useSearch = wantSearch && canSearch;
+    const useThinking = wantSearch && isDeepSeek;
 
     const requestData = {
       model: model,
@@ -894,13 +976,24 @@ async function fetchAIResponse(apiUrl, apiKey, model, messages) {
       temperature: 0.3
     };
 
-    // DeepSeek V4 默认开启思考模式；划词解释要求快，显式关闭
-    if (/deepseek/i.test(String(model)) || /deepseek\.com/i.test(String(apiUrl))) {
-      requestData.thinking = { type: 'disabled' };
+    if (isDeepSeek) {
+      // 联网选项同时控制 thinking：开=思考+搜索，关=非思考
+      requestData.thinking = { type: useThinking ? 'enabled' : 'disabled' };
+    }
+    if (useThinking) {
+      // thinking 模式下 temperature 不生效
+      delete requestData.temperature;
+    }
+    if (useSearch) {
+      requestData.tools = [{ type: 'deepseek_web_search', name: 'deepseek_web_search' }];
     }
     
     // 通过 background.js 发送请求
     const response = await new Promise((resolve, reject) => {
+      if (!chrome.runtime || !chrome.runtime.id) {
+        reject(new Error('扩展已更新或重新加载，请刷新当前页面后再试。'));
+        return;
+      }
       chrome.runtime.sendMessage({
         action: 'fetchAIResponse',
         apiUrl: apiUrl,
@@ -908,7 +1001,12 @@ async function fetchAIResponse(apiUrl, apiKey, model, messages) {
         data: requestData
       }, response => {
         if (chrome.runtime.lastError) {
-          reject(new Error(chrome.runtime.lastError.message));
+          const message = chrome.runtime.lastError.message || '';
+          if (message.includes('Receiving end does not exist') || message.includes('Extension context invalidated')) {
+            reject(new Error('扩展已更新或重新加载，请刷新当前页面后再试。'));
+          } else {
+            reject(new Error(message));
+          }
         } else if (!response || !response.success) {
           reject(new Error(response?.error || '请求失败'));
         } else {
@@ -919,11 +1017,12 @@ async function fetchAIResponse(apiUrl, apiKey, model, messages) {
 
     // 提取回复内容
     if (response.data.choices && response.data.choices.length > 0) {
-      const content = response.data.choices[0].message?.content;
+      const message = response.data.choices[0].message || {};
+      const content = message.content;
       if (!content) {
         throw new Error('API响应中没有找到内容');
       }
-      return { success: true, content: content };
+      return { success: true, content: content, citations: collectCitations(message) };
     } else {
       throw new Error('API响应格式异常，未找到有效内容');
     }
@@ -982,8 +1081,8 @@ function showErrorState(title, message) {
     content.innerHTML = `
       <div class="ai-search-result-error">
         <div class="ai-search-result-error-icon">❌</div>
-        <div class="ai-search-result-error-title">${title}</div>
-        <div class="ai-search-result-error-message">${message}</div>
+        <div class="ai-search-result-error-title">${escapeHtmlText(title)}</div>
+        <div class="ai-search-result-error-message">${escapeHtmlText(message)}</div>
         <button class="ai-search-result-retry-button">重试</button>
       </div>
     `;
@@ -1028,6 +1127,7 @@ function cleanupResources() {
     aiSearchResult = null;
     selectedText = '';
     rawResult = '';
+    currentCitations = [];
     currentSearchId = null;
     
     // 清理事件监听器
@@ -1072,6 +1172,7 @@ function searchWithAI(text, template = null) {
   } else if (!isFollowUp) {
     conversationHistory = []; // 重新划词时不要带上一次的内容
   }
+  currentCitations = [];
   showLoadingState('正在思考中...');
   chrome.storage.local.get({
     apiUrl: DEFAULT_API_URL,
@@ -1081,12 +1182,19 @@ function searchWithAI(text, template = null) {
     actualModel: DEFAULT_MODEL,
     useMarkdown: true,
     saveHistory: true,
+    enableWebSearch: true,
     maxChatHistory: 20 // 默认最大对话历史数量
   }, function(items) {
     chrome.storage.local.get({ apiKey: '' }, async function(localItems) {
       if (!localItems.apiKey) {
         showErrorState('API密钥未设置', '请先在扩展设置中配置API密钥');
         return;
+      }
+      const modelName = items.actualModel || items.model;
+      const willSearch = Boolean(items.enableWebSearch)
+        && /deepseek-flash/i.test(String(modelName));
+      if (willSearch) {
+        showLoadingState('正在联网搜索...');
       }
       try {
         // 构建提示词
@@ -1103,6 +1211,7 @@ function searchWithAI(text, template = null) {
             role: 'system',
             content: '你是用大白话讲技术概念的阅读助手，请基于之前的对话回答用户的问题。避免行话；必须用术语时顺手解释，必要时打一个生活化的比方。'
               + (selectionContext ? '\n\n最初选中的位置附近的内容（仅供理解语境）：\n' + selectionContext : '')
+              + (willSearch ? '\n\n如果涉及可能过时或你不确定的事实，先使用 deepseek_web_search 查证，只使用搜索到的真实信息，不要编造来源。' : '')
           });
 
           // 添加历史对话
@@ -1132,7 +1241,10 @@ function searchWithAI(text, template = null) {
             ? '\n\n【页面上下文，仅供理解语境，不要复述】\n' + selectionContext
             : '';
           const basePrompt = template ? template.content : items.prompt;
-          const promptText = basePrompt + '\n' + processedText + contextBlock;
+          const searchHint = willSearch
+            ? '\n\n如果涉及可能过时、版本相关或你不确定的事实，请先联网查证，只使用搜索到的真实信息，不要编造来源。'
+            : '';
+          const promptText = basePrompt + '\n' + processedText + contextBlock + searchHint;
           messages = [];
           if (!template) {
             messages.push({
@@ -1146,6 +1258,7 @@ function searchWithAI(text, template = null) {
                 + '5. 不复述原文，不写「值得注意的是」「总的来说」这类空话。\n'
                 + '6. 如果选中内容太碎、上下文不够，先说明「仅凭这段只能判断……」，再给最可能的解释，不要硬编；如果只是一个词，优先按它在当前页面里的含义解释，不要背词典。\n'
                 + '7. 代码或 HTML/CSS：说明这行在做什么、去掉它会怎样，并给 3 行以内的最小例子。'
+                + (willSearch ? '\n8. 如果涉及可能过时、版本相关或你不确定的事实，先使用 deepseek_web_search 查证，只使用搜索到的真实信息，不要编造来源。' : '')
             });
           }
           messages.push({
@@ -1162,7 +1275,8 @@ function searchWithAI(text, template = null) {
           items.apiUrl,
           localItems.apiKey,
           items.actualModel,
-          messages
+          messages,
+          items.enableWebSearch
         );
         
         if (!response.success) {
@@ -1188,6 +1302,7 @@ function searchWithAI(text, template = null) {
 
           // 保存原始结果
           rawResult = response.content;
+          currentCitations = response.citations || [];
           
           // 更新结果显示
           console.log('更新结果显示');

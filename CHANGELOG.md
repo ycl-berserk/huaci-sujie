@@ -1,5 +1,20 @@
 # 更新日志
 
+## [1.7.0] - 2026-12-09
+
+### 新增
+
+- 「联网搜索」选项，默认开启
+  - 开启时：调用 DeepSeek `deepseek_web_search` 服务端工具，并同时启用 thinking
+  - 关闭时：不联网，且显式关闭 thinking
+- 联网回答会在卡片底部显示「来源」列表，链接来自 DeepSeek 返回的 citations
+- 设置页新增联网开关和说明；仅 DeepSeek V4.1 Flash（`deepseek-flash`）支持
+
+### 变更
+
+- 开启 thinking 时不再发送 `temperature`（该参数在 thinking 模式下无效）
+- 联网模式下提示词要求模型只使用搜索到的真实信息，不编造来源
+
 ## [1.6.0] - 2026-12-07
 
 ### 移除

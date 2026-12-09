@@ -11,7 +11,8 @@ Select text on any page and get a concise, plain-language AI explanation. Built 
 - **选中即出现按钮**：选区右侧浮出「✦ 解释」，点一下直接出结果，不需要二级菜单
 - **自动带上下文**：页面标题、选中位置附近的正文（约 2600 字）、所在代码块（约 2200 字），避免只看到一个词就瞎猜
 - **大白话提示词**：先说「这是什么、解决什么问题」，术语随手解释，能打比方就打比方，控制在 3-5 句
-- **默认 DeepSeek V4.1 Flash**：`deepseek-flash`，非思考模式，快且便宜；也可以换成任何 OpenAI 兼容接口
+- **默认 DeepSeek V4.1 Flash**：`deepseek-flash`，默认开启联网搜索 + thinking；关闭联网后自动回到非思考模式。也可以换成任何 OpenAI 兼容接口
+- **联网来源**：联网回答会在底部列出来源链接，方便核对
 - **黑白卡片**：白底黑字，Markdown 样式与站点隔离，暗色页面里也不会白底白字
 - **安全渲染**：AI 返回的 HTML 先经 DOMPurify 清理，再插入页面
 - **可追问、可复制、有历史记录**；支持自定义提示词和提示词模板
@@ -50,6 +51,15 @@ Select text on any page and get a concise, plain-language AI explanation. Built 
 
 模型不在下拉框里时，选「自定义」手动填模型名。
 
+### 联网搜索
+
+设置页的「启用联网搜索」默认开启：
+
+- **开启**：调用 DeepSeek `deepseek_web_search` 服务端工具，并同时启用 thinking；适合新版本 API、没见过的报错、模型可能不确定的内容
+- **关闭**：不联网，并显式关闭 thinking，回到快速模式
+- 目前仅 DeepSeek V4.1 Flash（`deepseek-flash`）支持；换成其他模型或服务商会按普通模式回答
+- 搜索和抓取本身不计费，只消耗模型 token；回答底部的「来源」来自 API 返回的 citations
+
 ### 提示词
 
 设置页的「默认提示词」会拼在选中文字前面，决定回答风格。默认是：
@@ -60,7 +70,7 @@ Select text on any page and get a concise, plain-language AI explanation. Built 
 
 ## 隐私
 
-**扩展没有自己的服务器。** 选中文字、页面标题、附近正文和代码块会直接发送到你自己配置的 API 地址；API Key 只保存在本机 `chrome.storage.local`，不会上传到其他地方，也没有埋点统计。
+**扩展没有自己的服务器。** 选中文字、页面标题、附近正文和代码块会直接发送到你自己配置的 API 地址；开启联网搜索时，模型还会把搜索词发给 DeepSeek 执行搜索。API Key 只保存在本机 `chrome.storage.local`，不会上传到其他地方，也没有埋点统计。
 
 离开这台电脑前，可以在设置里清空 Key，或直接卸载扩展。
 
