@@ -15,7 +15,7 @@ Select text on any page and get a concise, plain-language AI explanation. Built 
 - **联网来源**：联网回答会在底部列出来源链接，方便核对
 - **黑白卡片**：白底黑字，Markdown 样式与站点隔离，暗色页面里也不会白底白字
 - **安全渲染**：AI 返回的 HTML 先经 DOMPurify 清理，再插入页面
-- **可追问、可复制、有历史记录**；支持自定义提示词和提示词模板
+- **可追问、可复制、有历史记录**；支持自定义提示词
 - **快捷键**：选中后 `Alt + A`
 - **右键菜单**：选中 → 右键 →「解释选中内容」
 
@@ -92,8 +92,6 @@ Select text on any page and get a concise, plain-language AI explanation. Built 
 | `alarms` | 定期清理历史记录 |
 | `<all_urls>` | 在任意网页显示划词按钮，并请求你配置的 API |
 
-本仓库保留了原项目的备忘录、编码/解码和发包工具。它们和划词解释无关；如果你只需要核心功能，可以删除对应标签页和相关代码。
-
 ## 开发
 
 无构建步骤，原生 JS + Manifest V3。
@@ -109,7 +107,7 @@ manifest.json     扩展清单
 background.js     右键菜单、快捷键、API 请求、模型/提示词迁移
 content.js        选区检测、上下文抓取、结果卡片、Markdown 渲染
 content.css       注入页面的样式
-popup.html/js     设置、备忘录、提示词、对话、历史、小工具
+popup.html/js     设置、历史记录
 history.html/js   历史记录页
 marked.min.js     Markdown 解析（MIT）
 purify.min.js     HTML 清理（Apache-2.0 / MPL-2.0）

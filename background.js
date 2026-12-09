@@ -1,8 +1,6 @@
 // 全局变量
 let historyRetentionDays = 7; // 默认保留7天
 let maxHistoryItems = 1000; // 最大历史记录数量
-let lastError = null; // 存储最后一次错误信息
-let lastSelectedText = ''; // 存储最后一次选中的文本
 let networkStatus = { // 网络状态监控
   lastCheck: null,
   isOnline: true,
@@ -20,28 +18,9 @@ const LEGACY_DEFAULT_PROMPTS = [
 ];
 
 function migrateDefaultPrompt() {
-  chrome.storage.local.get({ prompt: '', promptTemplates: [] }, function(data) {
-    const updates = {};
-
+  chrome.storage.local.get({ prompt: '' }, function(data) {
     if (LEGACY_DEFAULT_PROMPTS.includes(data.prompt)) {
-      updates.prompt = DEFAULT_PROMPT;
-    }
-
-    const templates = Array.isArray(data.promptTemplates) ? data.promptTemplates : [];
-    let changed = false;
-    const newTemplates = templates.map(function(template) {
-      if (!template) return template;
-      const content = template.content || '';
-      if (template.title === '速解' && LEGACY_DEFAULT_PROMPTS.some(function(p) { return content.startsWith(p); })) {
-        changed = true;
-        return Object.assign({}, template, { content: DEFAULT_PROMPT + '\n\n选中内容：' });
-      }
-      return template;
-    });
-    if (changed) updates.promptTemplates = newTemplates;
-
-    if (Object.keys(updates).length > 0) {
-      chrome.storage.local.set(updates, function() {
+      chrome.storage.local.set({ prompt: DEFAULT_PROMPT }, function() {
         console.debug('已更新默认提示词');
       });
     }
@@ -72,60 +51,11 @@ migrateDefaultPrompt();
 
 // 更新上下文菜单
 function updateContextMenus() {
-  // 先移除所有现有的菜单项
   chrome.contextMenus.removeAll(() => {
-    // 一级菜单：选中后右键，点一下直接解释
     chrome.contextMenus.create({
       id: "defaultPrompt",
       title: "解释选中内容",
       contexts: ["selection"]
-    });
-
-    // 获取所有提示词模板
-    chrome.storage.local.get({ 
-      promptTemplates: []
-    }, function(data) {
-      const templates = data.promptTemplates || [];
-      if (!templates.length) return;
-
-      // 提示词模板放到二级菜单，避免弄乱右键菜单
-      chrome.contextMenus.create({
-        id: "aiSearchParent",
-        title: "用其他提示词解释",
-        contexts: ["selection"]
-      });
-
-      // 按分类对模板进行分组
-      const groupedTemplates = {};
-      templates.forEach(template => {
-        const category = template.category || '通用';
-        if (!groupedTemplates[category]) {
-          groupedTemplates[category] = [];
-        }
-        groupedTemplates[category].push(template);
-      });
-
-      // 为每个分类创建子菜单
-      Object.entries(groupedTemplates).forEach(([category, categoryTemplates]) => {
-        // 创建分类子菜单
-        const categoryId = `category_${category}`;
-        chrome.contextMenus.create({
-          id: categoryId,
-          title: category,
-          parentId: "aiSearchParent",
-          contexts: ["selection"]
-        });
-
-        // 为分类下的每个提示词创建菜单项
-        categoryTemplates.forEach(template => {
-          chrome.contextMenus.create({
-            id: `prompt_${template.title}`,
-            title: template.title,
-            parentId: categoryId,
-            contexts: ["selection"]
-          });
-        });
-      });
     });
   });
 }
@@ -151,10 +81,6 @@ chrome.runtime.onInstalled.addListener(function() {
     cleanupHistory();
   });
 
-  // 设置网络状态检查定时任务
-  chrome.alarms.create('networkCheck', {
-    periodInMinutes: 5 // 每5分钟检查一次
-  });
   
   // 加载历史记录保留天数设置
   chrome.storage.local.get({ historyRetention: 7 }, function(data) {
@@ -182,9 +108,6 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
 // 监听存储变化，更新菜单
 chrome.storage.onChanged.addListener(function(changes, namespace) {
   if (namespace === 'local') {
-    if (changes.promptTemplates || changes.customCategories) {
-      updateContextMenus();
-    }
     // 监听历史记录保留天数的变化
     if (changes.historyRetention) {
       historyRetentionDays = changes.historyRetention.newValue;
@@ -207,7 +130,6 @@ chrome.contextMenus.onClicked.addListener(function(info, tab) {
   if (!info.selectionText) return;
 
   // 记录选中的文本，但我们会在content script中重新获取完整文本
-  lastSelectedText = info.selectionText;
 
   if (info.menuItemId === "defaultPrompt") {
     // 使用默认提示词
@@ -254,53 +176,6 @@ chrome.contextMenus.onClicked.addListener(function(info, tab) {
         });
       } catch (error) {
         console.debug("右键菜单处理错误:", error);
-        lastError = error;
-      }
-    });
-  } else if (info.menuItemId.startsWith('prompt_')) {
-    const promptTitle = info.menuItemId.replace('prompt_', '');
-    
-    // 获取对应的提示词模板
-    chrome.storage.local.get({ promptTemplates: [] }, function(data) {
-      const template = data.promptTemplates.find(t => t.title === promptTitle);
-      if (template) {
-        // 发送消息到内容脚本，包含提示词模板
-        try {
-          chrome.tabs.sendMessage(tab.id, {
-            action: "getSelectedText",
-            template: template
-          }, function(response) {
-            if (chrome.runtime.lastError && chrome.runtime.lastError.message.includes('Could not establish connection')) {
-              console.debug("内容脚本未加载，准备注入:", chrome.runtime.lastError);
-              
-              // 如果内容脚本未响应，注入所需脚本
-              chrome.scripting.executeScript({
-                target: { tabId: tab.id },
-                files: ['purify.min.js', 'marked.min.js']
-              }, function() {
-                chrome.scripting.insertCSS({
-                  target: { tabId: tab.id },
-                  files: ['content.css']
-                }, function() {
-                  chrome.scripting.executeScript({
-                    target: { tabId: tab.id },
-                    files: ['content.js']
-                  }, function() {
-                    setTimeout(function() {
-                      chrome.tabs.sendMessage(tab.id, {
-                        action: "getSelectedText",
-                        template: template
-                      });
-                    }, 500);
-                  });
-                });
-              });
-            }
-          });
-        } catch (error) {
-          console.debug("右键菜单处理错误:", error);
-          lastError = error;
-        }
       }
     });
   }
@@ -323,7 +198,6 @@ chrome.commands.onCommand.addListener(function(command) {
           });
         } catch (error) {
           console.error("快捷键处理错误:", error);
-          lastError = error;
         }
       }
     });
@@ -336,8 +210,6 @@ chrome.alarms.onAlarm.addListener(function(alarm) {
   if (alarm.name === 'historyCleanup') {
     console.debug('执行历史记录清理任务');
     cleanupHistory();
-  } else if (alarm.name === 'networkCheck') {
-    checkNetworkStatus();
   }
 });
 
@@ -449,27 +321,6 @@ function cleanupHistory() {
 // 初始化清理状态标志
 cleanupHistory.isRunning = false;
 
-// 检查网络状态
-function checkNetworkStatus() {
-  // 使用fetch请求一个小文件来检查网络连接
-  fetch('https://www.google.com/favicon.ico', { 
-    method: 'HEAD',
-    mode: 'no-cors',
-    cache: 'no-store'
-  })
-  .then(() => {
-    networkStatus.lastCheck = Date.now();
-    networkStatus.isOnline = true;
-    networkStatus.lastError = null;
-    console.log('网络状态检查: 在线');
-  })
-  .catch(error => {
-    networkStatus.lastCheck = Date.now();
-    networkStatus.isOnline = false;
-    networkStatus.lastError = error.message;
-    console.error('网络状态检查: 离线', error);
-  });
-}
 
 // 处理消息
 chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
@@ -530,7 +381,6 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
           // 更新网络状态
           networkStatus.isOnline = true;
           networkStatus.lastCheck = Date.now();
-          networkStatus.lastError = null;
           
           // 只保留必要的响应数据
           const cleanedData = {
@@ -562,8 +412,6 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
       });
 
       return true; // 保持消息通道开放
-    } else if (request.action === 'getIconUrl') {
-      sendResponse({ url: chrome.runtime.getURL('images/icon48.png') });
     } else if (request.action === 'saveSearchHistory') {
       const id = saveSearchHistory(request.data);
       sendResponse({ id: id });
@@ -573,47 +421,10 @@ chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
       // 立即执行一次清理
       cleanupHistory();
       sendResponse({ success: true });
-    } else if (request.action === 'openSettings') {
-      // 尝试打开设置页面
-      try {
-        chrome.runtime.openOptionsPage(function() {
-          if (chrome.runtime.lastError) {
-            // 如果 openOptionsPage 失败，尝试使用 tabs.create
-            chrome.tabs.create({
-              url: chrome.runtime.getURL('popup.html')
-            }, function() {
-              if (chrome.runtime.lastError) {
-                console.debug('打开设置页面失败:', chrome.runtime.lastError);
-                sendResponse({ success: false, error: '无法打开设置页面' });
-              } else {
-                sendResponse({ success: true });
-              }
-            });
-          } else {
-            sendResponse({ success: true });
-          }
-        });
-      } catch (error) {
-        console.debug('打开设置页面时出错:', error);
-        sendResponse({ success: false, error: '无法打开设置页面' });
-      }
-      return true; // 表示我们会异步发送响应
-    } else if (request.action === 'getLastError') {
-      sendResponse({ error: lastError });
-      lastError = null; // 清除错误
-    } else if (request.action === 'getNetworkStatus') {
-      sendResponse({ 
-        status: networkStatus,
-        extensionInfo: {
-          version: chrome.runtime.getManifest().version,
-          id: chrome.runtime.id
-        }
-      });
     }
   } catch (error) {
     console.debug('消息处理错误:', error);
     // 清理错误状态
-    lastError = null;
     sendResponse({ success: false, error: '内部错误，请稍后重试' });
   }
   return true; // 保持消息通道开放
