@@ -4,6 +4,7 @@ let aiSearchButton = null;
 let selectedText = '';
 let selectionContext = ''; // 选中位置附近的页面内容
 let rawResult = ''; // 存储原始结果文本
+let webSearchEnabled = false; // 划词按钮旁的联网开关，默认关闭
 let currentCitations = []; // 当前回答的联网来源
 let isMarkdownMode = true; // 默认使用Markdown模式
 let currentSearchId = null; // 当前搜索的ID
@@ -36,7 +37,11 @@ function createAISearchButton() {
     aiSearchButton = null;
   }
 
-  // 创建新按钮（内联 SVG，避免依赖图片资源）
+  // 外层容器：解释 + 联网开关
+  const wrapper = document.createElement('div');
+  wrapper.className = 'ai-search-actions';
+
+  // 解释按钮
   const button = document.createElement('div');
   button.className = 'ai-search-button';
   button.title = '解释选中内容（Alt+A）';
@@ -59,12 +64,37 @@ function createAISearchButton() {
   });
 
   button.addEventListener('click', handleAISearchButtonClick);
-  document.body.appendChild(button);
+
+  // 联网开关，默认关闭；点击只切换，不发起请求
+  const webToggle = document.createElement('div');
+  webToggle.className = 'ai-web-toggle' + (webSearchEnabled ? ' active' : '');
+  webToggle.setAttribute('role', 'button');
+  webToggle.setAttribute('aria-pressed', String(webSearchEnabled));
+  webToggle.title = webSearchEnabled ? '联网搜索：开（同时开启 thinking）' : '联网搜索：关';
+  webToggle.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span>联网</span>';
+
+  webToggle.addEventListener('mousedown', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  });
+
+  webToggle.addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    webSearchEnabled = !webSearchEnabled;
+    this.classList.toggle('active', webSearchEnabled);
+    this.setAttribute('aria-pressed', String(webSearchEnabled));
+    this.title = webSearchEnabled ? '联网搜索：开（同时开启 thinking）' : '联网搜索：关';
+  });
+
+  wrapper.appendChild(button);
+  wrapper.appendChild(webToggle);
+  document.body.appendChild(wrapper);
 
   // 更新全局变量
-  aiSearchButton = button;
+  aiSearchButton = wrapper;
 
-  return button;
+  return wrapper;
 }
 
 // 检测文本语言
@@ -123,7 +153,9 @@ function handleAISearchButtonClick(e) {
   if (selectedText) {
     // 确保选中的文本保留换行符
     selectedText = selectedText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    searchWithAI(selectedText);
+    const useWebSearch = webSearchEnabled;
+    webSearchEnabled = false; // 每次解释后回到默认关闭
+    searchWithAI(selectedText, null, { webSearch: useWebSearch });
   }
   hideAISearchButton();
 }
@@ -158,6 +190,7 @@ function hideAISearchButton() {
     aiSearchButton.parentNode.removeChild(aiSearchButton);
     aiSearchButton = null;
   }
+  webSearchEnabled = false;
 }
 
 // 抓取选中位置附近的页面内容，供模型判断语境
@@ -210,7 +243,7 @@ function buildPageContext(text) {
 
 // 选中文字后显示划词按钮
 document.addEventListener('mouseup', function(e) {  if (e.target && e.target.closest) {
-    if (e.target.closest('.ai-search-result, .ai-search-button, .ai-translation-options, input, textarea, [contenteditable="true"]')) {
+    if (e.target.closest('.ai-search-result, .ai-search-actions, .ai-translation-options, input, textarea, [contenteditable="true"]')) {
       return;
     }
   }
@@ -249,7 +282,7 @@ document.addEventListener('mouseup', function(e) {  if (e.target && e.target.clo
 
 // 点击别处时收起按钮
 document.addEventListener('mousedown', function(e) {
-  if (e.target && e.target.closest && e.target.closest('.ai-search-button')) return;
+  if (e.target && e.target.closest && e.target.closest('.ai-search-actions')) return;
   hideAISearchButton();
 }, true);
 
@@ -605,6 +638,17 @@ function createAISearchResultWindow() {
   ratingGroup.appendChild(dislikeButton);
   actions.appendChild(ratingGroup);
   
+  // 联网重答按钮
+  const webSearchButton = document.createElement('button');
+  webSearchButton.className = 'ai-search-result-action-button';
+  webSearchButton.textContent = '联网重答';
+  webSearchButton.title = '用联网搜索重新回答';
+  webSearchButton.addEventListener('click', function() {
+    if (!selectedText) return;
+    searchWithAI(selectedText, null, { webSearch: true });
+  });
+  actions.appendChild(webSearchButton);
+
   // 复制按钮
   const copyButton = document.createElement('button');
   copyButton.className = 'ai-search-result-action-button';
@@ -1163,7 +1207,8 @@ function rateResult(rating) {
 }
 
 // 用AI搜索所选文本
-function searchWithAI(text, template = null) {
+function searchWithAI(text, template = null, options = {}) {
+  const requestWebSearch = Boolean(options && options.webSearch);
   const isFollowUp = text.startsWith('基于之前的对话内容');
   // 立即显示窗口和加载状态
   if (!aiSearchResult) {
@@ -1182,7 +1227,6 @@ function searchWithAI(text, template = null) {
     actualModel: DEFAULT_MODEL,
     useMarkdown: true,
     saveHistory: true,
-    enableWebSearch: true,
     maxChatHistory: 20 // 默认最大对话历史数量
   }, function(items) {
     chrome.storage.local.get({ apiKey: '' }, async function(localItems) {
@@ -1191,7 +1235,7 @@ function searchWithAI(text, template = null) {
         return;
       }
       const modelName = items.actualModel || items.model;
-      const willSearch = Boolean(items.enableWebSearch)
+      const willSearch = requestWebSearch
         && /deepseek-flash/i.test(String(modelName));
       if (willSearch) {
         showLoadingState('正在联网搜索...');
@@ -1276,7 +1320,7 @@ function searchWithAI(text, template = null) {
           localItems.apiKey,
           items.actualModel,
           messages,
-          items.enableWebSearch
+          requestWebSearch
         );
         
         if (!response.success) {

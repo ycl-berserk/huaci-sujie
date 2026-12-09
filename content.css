@@ -1,5 +1,12 @@
-.ai-search-button {
+.ai-search-actions {
   position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 9999;
+}
+
+.ai-search-button {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -13,7 +20,6 @@
   font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: 0.3px;
   cursor: pointer;
-  z-index: 9999;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   user-select: none;
   white-space: nowrap;
@@ -25,6 +31,50 @@
 }
 
 .ai-search-button svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.ai-web-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #000;
+  border-radius: 15px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  color: #000;
+  font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ai-web-toggle:hover {
+  transform: translateY(-1px);
+  background: #000;
+  color: #fff;
+}
+
+.ai-web-toggle.active {
+  background: #000;
+  color: #fff;
+  border-color: #000;
+  box-shadow: 0 0 0 1px #fff, 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.ai-web-toggle.active:hover {
+  background: #fff;
+  color: #000;
+  box-shadow: 0 0 0 1px #000, 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.ai-web-toggle svg {
   width: 14px;
   height: 14px;
   display: block;
@@ -970,4 +1020,18 @@
 
 .ai-search-button span {
   color: inherit !important;
+}
+
+/* 底部工具栏紧凑一点，保证 4 个按钮在 480px 面板内放得下 */
+.ai-search-result-footer .ai-search-result-action-button {
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+}
+
+.ai-search-result-footer .ai-search-result-format-toggle {
+  gap: 8px !important;
+}
+
+.ai-search-result-footer .ai-search-result-format-toggle label {
+  font-size: 12px !important;
 }

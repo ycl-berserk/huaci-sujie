@@ -306,7 +306,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const promptInput = document.getElementById('prompt');
   const useMarkdownCheckbox = document.getElementById('useMarkdown');
   const saveHistoryCheckbox = document.getElementById('saveHistory');
-  const enableWebSearchCheckbox = document.getElementById('enableWebSearch');
   const historyRetentionSelect = document.getElementById('historyRetention');
   const maxChatHistoryInput = document.getElementById('maxChatHistory');
   const saveBtn = document.getElementById('saveBtn');
@@ -325,7 +324,6 @@ document.addEventListener('DOMContentLoaded', function() {
     prompt: '用大白话解释我选中的内容：先用一句话说清它是什么、解决什么问题，需要前置概念就先用半句补上；术语要顺手解释，能打比方就打比方；再说明它在这里的作用，控制在 3-5 句。不要复述原文；如果只是一个词，按它在当前页面里的意思解释，不要背词典；信息不足时先说明能判断到什么程度，不要硬猜。',
     useMarkdown: true,
     saveHistory: true,
-    enableWebSearch: true,
     historyRetention: 7,
     maxChatHistory: 20
   }, function(items) {
@@ -341,7 +339,6 @@ document.addEventListener('DOMContentLoaded', function() {
       promptInput.value = items.prompt;
       useMarkdownCheckbox.checked = items.useMarkdown;
       saveHistoryCheckbox.checked = items.saveHistory;
-      if (enableWebSearchCheckbox) enableWebSearchCheckbox.checked = items.enableWebSearch !== false;
       historyRetentionSelect.value = items.historyRetention.toString();
       // 如果选择的是自定义模型，显示自定义模型输入框
       if (items.model === 'custom') {
@@ -409,7 +406,6 @@ document.addEventListener('DOMContentLoaded', function() {
         actualModel: actualModel,
         useMarkdown: useMarkdownCheckbox.checked,
         saveHistory: saveHistoryCheckbox.checked,
-        enableWebSearch: enableWebSearchCheckbox ? enableWebSearchCheckbox.checked : true,
         historyRetention: parseInt(historyRetentionSelect.value),
         maxChatHistory: maxChatHistory
       }, function() {
@@ -886,7 +882,6 @@ document.addEventListener('DOMContentLoaded', function() {
       prompt: '用大白话解释我选中的内容：先用一句话说清它是什么、解决什么问题，需要前置概念就先用半句补上；术语要顺手解释，能打比方就打比方；再说明它在这里的作用，控制在 3-5 句。不要复述原文；如果只是一个词，按它在当前页面里的意思解释，不要背词典；信息不足时先说明能判断到什么程度，不要硬猜。',
       useMarkdown: true,
       saveHistory: true,
-      enableWebSearch: true,
       historyRetention: 30,
       maxChatHistory: 20
     }, function(items) {
@@ -897,7 +892,6 @@ document.addEventListener('DOMContentLoaded', function() {
       if (promptInput) promptInput.value = items.prompt;
       if (useMarkdownCheckbox) useMarkdownCheckbox.checked = items.useMarkdown;
       if (saveHistoryCheckbox) saveHistoryCheckbox.checked = items.saveHistory;
-      if (enableWebSearchCheckbox) enableWebSearchCheckbox.checked = items.enableWebSearch !== false;
       if (historyRetentionSelect) historyRetentionSelect.value = items.historyRetention;
       
       // 设置最大对话历史数量
@@ -961,7 +955,6 @@ document.addEventListener('DOMContentLoaded', function() {
             actualModel: actualModel,
             useMarkdown: useMarkdownCheckbox ? useMarkdownCheckbox.checked : true,
             saveHistory: saveHistoryCheckbox ? saveHistoryCheckbox.checked : true,
-            enableWebSearch: enableWebSearchCheckbox ? enableWebSearchCheckbox.checked : true,
             historyRetention: historyRetentionSelect ? parseInt(historyRetentionSelect.value) : 30,
             maxChatHistory: maxChatHistory
           }, function() {
