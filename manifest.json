@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "划词速解",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "选中网页文字，立刻获得精简、结合上下文的 AI 解释",
   "permissions": [
     "storage",
@@ -46,17 +46,6 @@
       "description": "划词速解：解释选中的文本"
     }
   },
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "images/*",
-        "marked.min.js",
-        "content.css",
-        "popup.html"
-      ],
-      "matches": ["<all_urls>"]
-    }
-  ],
   "host_permissions": [
     "<all_urls>"
   ]

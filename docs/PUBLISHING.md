@@ -19,7 +19,7 @@ git remote add origin https://github.com/<你的用户名>/huaci-sujie.git
 
 # 首次提交（当前 clone 只有一个上游 commit，这里重新开一个干净的初始提交）
 git add .
-git commit -m "chore: prepare open source release v1.5.0"
+git commit -m "chore: prepare open source release v2.0.1"
 git branch -M main
 git push -u origin main
 ```
@@ -29,8 +29,8 @@ git push -u origin main
 ## 3. 打 tag 生成安装包
 
 ```bash
-git tag v1.5.0
-git push origin v1.5.0
+git tag v2.0.1
+git push origin v2.0.1
 ```
 
 `.github/workflows/release.yml` 会自动跑检查、打 zip，并创建 GitHub Release。zip 里包含加载扩展所需的全部文件。

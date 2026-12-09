@@ -22,7 +22,7 @@
 - AI 返回内容中的 XSS（Markdown 渲染、链接、图片）
 - 页面上下文抓取是否越界读取敏感输入框
 - API Key 是否可能被页面脚本读取
-- 权限是否被滥用（尤其是 `proxy`、`<all_urls>`）
+- 权限是否被滥用（尤其是 `<all_urls>`、`tabs`）
 - 依赖（`marked`、`DOMPurify`）的已知漏洞
 
 ## 设计约束
