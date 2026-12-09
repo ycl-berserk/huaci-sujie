@@ -1,6 +1,6 @@
 {
   "name": "huaci-sujie",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "private": true,
   "description": "Select text on any page and get a concise, plain-language AI explanation.",
   "license": "MIT",

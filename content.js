@@ -4,7 +4,6 @@ let aiSearchButton = null;
 let selectedText = '';
 let selectionContext = ''; // 选中位置附近的页面内容
 let rawResult = ''; // 存储原始结果文本
-let webSearchEnabled = false; // 划词按钮旁的联网开关，默认关闭
 let currentCitations = []; // 当前回答的联网来源
 let isMarkdownMode = true; // 默认使用Markdown模式
 let currentSearchId = null; // 当前搜索的ID
@@ -65,30 +64,7 @@ function createAISearchButton() {
 
   button.addEventListener('click', handleAISearchButtonClick);
 
-  // 联网开关，默认关闭；点击只切换，不发起请求
-  const webToggle = document.createElement('div');
-  webToggle.className = 'ai-web-toggle' + (webSearchEnabled ? ' active' : '');
-  webToggle.setAttribute('role', 'button');
-  webToggle.setAttribute('aria-pressed', String(webSearchEnabled));
-  webToggle.title = webSearchEnabled ? '联网搜索：开（同时开启 thinking）' : '联网搜索：关';
-  webToggle.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg><span>联网</span>';
-
-  webToggle.addEventListener('mousedown', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-  });
-
-  webToggle.addEventListener('click', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    webSearchEnabled = !webSearchEnabled;
-    this.classList.toggle('active', webSearchEnabled);
-    this.setAttribute('aria-pressed', String(webSearchEnabled));
-    this.title = webSearchEnabled ? '联网搜索：开（同时开启 thinking）' : '联网搜索：关';
-  });
-
   wrapper.appendChild(button);
-  wrapper.appendChild(webToggle);
   document.body.appendChild(wrapper);
 
   // 更新全局变量
@@ -153,9 +129,8 @@ function handleAISearchButtonClick(e) {
   if (selectedText) {
     // 确保选中的文本保留换行符
     selectedText = selectedText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    const useWebSearch = webSearchEnabled;
-    webSearchEnabled = false; // 每次解释后回到默认关闭
-    searchWithAI(selectedText, null, { webSearch: useWebSearch });
+    // 第一次解释始终不联网；需要联网时用结果卡片里的「联网重答」
+    searchWithAI(selectedText);
   }
   hideAISearchButton();
 }
@@ -190,7 +165,6 @@ function hideAISearchButton() {
     aiSearchButton.parentNode.removeChild(aiSearchButton);
     aiSearchButton = null;
   }
-  webSearchEnabled = false;
 }
 
 // 抓取选中位置附近的页面内容，供模型判断语境

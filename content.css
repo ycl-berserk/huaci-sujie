@@ -36,50 +36,6 @@
   display: block;
 }
 
-.ai-web-toggle {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 10px;
-  background: #fff;
-  border: 1px solid #000;
-  border-radius: 15px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-  color: #000;
-  font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-  letter-spacing: 0.3px;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-  user-select: none;
-  white-space: nowrap;
-}
-
-.ai-web-toggle:hover {
-  transform: translateY(-1px);
-  background: #000;
-  color: #fff;
-}
-
-.ai-web-toggle.active {
-  background: #000;
-  color: #fff;
-  border-color: #000;
-  box-shadow: 0 0 0 1px #fff, 0 3px 10px rgba(0, 0, 0, 0.3);
-}
-
-.ai-web-toggle.active:hover {
-  background: #fff;
-  color: #000;
-  box-shadow: 0 0 0 1px #000, 0 3px 10px rgba(0, 0, 0, 0.2);
-}
-
-.ai-web-toggle svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-}
-
 .ai-floating-button {
   position: fixed;
   bottom: 20px;

@@ -11,7 +11,7 @@ Select text on any page and get a concise, plain-language AI explanation. Built 
 - **选中即出现按钮**：选区右侧浮出「✦ 解释」，点一下直接出结果，不需要二级菜单
 - **自动带上下文**：页面标题、选中位置附近的正文（约 2600 字）、所在代码块（约 2200 字），避免只看到一个词就瞎猜
 - **大白话提示词**：先说「这是什么、解决什么问题」，术语随手解释，能打比方就打比方，控制在 3-5 句
-- **默认 DeepSeek V4.1 Flash**：`deepseek-flash`；划词后旁边有「联网」开关，默认关闭，需要时再开。也可以换成任何 OpenAI 兼容接口
+- **默认 DeepSeek V4.1 Flash**：`deepseek-flash`；第一次解释始终不联网，结果不满意再点卡片里的「联网重答」。也可以换成任何 OpenAI 兼容接口
 - **联网来源**：联网回答会在底部列出来源链接，方便核对
 - **黑白卡片**：白底黑字，Markdown 样式与站点隔离，暗色页面里也不会白底白字
 - **安全渲染**：AI 返回的 HTML 先经 DOMPurify 清理，再插入页面
@@ -53,14 +53,16 @@ Select text on any page and get a concise, plain-language AI explanation. Built 
 
 ### 联网搜索
 
-划词后，选区右侧除了「解释」还有一个「联网」开关，**默认关闭**：
+第一次解释**始终不联网**，也不会开启 thinking，保证速度。
 
-- 不点「联网」直接解释：不联网，thinking 关闭，速度最快
-- 点一下「联网」变成黑底，再点「解释」：调用 DeepSeek `deepseek_web_search`，同时开启 thinking
-- 每次解释后开关会自动回到关闭，避免下一次误联网
-- 结果卡片底部也有「联网重答」，可以直接用联网重跑当前问题
-- 目前仅 DeepSeek V4.1 Flash（`deepseek-flash`）支持；换成其他模型或服务商会按普通模式回答
-- 搜索和抓取本身不计费，只消耗模型 token；回答底部的「来源」来自 API 返回的 citations
+看到回答后如果觉得不够新、不够准，点结果卡片底部的 **「联网重答」**：
+
+- 会重新请求，并带上 DeepSeek `deepseek_web_search` 工具
+- 同时开启 thinking
+- 回答底部会列出来源链接
+- 每次重新划词，第一次解释仍然是不联网的
+
+目前仅 DeepSeek V4.1 Flash（`deepseek-flash`）支持；换成其他模型或服务商会按普通模式回答。搜索和抓取本身不计费，只消耗模型 token。
 
 ### 提示词
 
